@@ -1,0 +1,51 @@
+/**
+ * 设计 token（唯一来源）——沿用 sharoSessionManager 的深色主题取值。
+ * 组件样式只允许引用变量，禁止散落硬编码色值（AGENTS.md 第 6 节）。
+ */
+
+:root {
+  /* ---- 颜色 ---- */
+  --color-bg: #17191d;
+  --color-bg-panel: #1e2126;
+  --color-bg-elevated: #242830;
+  --color-border: #2b3038;
+  --color-border-strong: #3a4048;
+
+  --color-text: #e8eaed;
+  --color-text-secondary: #9aa0a8;
+  --color-text-muted: #6b7280;
+  --color-text-inverse: #17191d;
+
+  --color-accent: #4ade80;
+  --color-accent-dim: #22c55e;
+  --color-danger: #f87171;
+  --color-warning: #fbbf24;
+
+  /* ---- 字号 ---- */
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 20px;
+  --font-size-2xl: 28px;
+  --font-family-base: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-family-mono: 'Cascadia Code', Consolas, 'Courier New', monospace;
+
+  /* ---- 间距 ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* ---- 圆角 / 阴影 ---- */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-panel: 0 1px 3px rgba(0, 0, 0, 0.4);
+
+  /* ---- 布局 ---- */
+  --sidebar-width: 220px;
+  --statusbar-height: 28px;
+}

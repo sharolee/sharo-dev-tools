@@ -1,0 +1,168 @@
+@import './tokens.css';
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-md);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+button {
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+input,
+select {
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 通用按钮（Windows 应用标准：次级按钮灰底描边，主操作绿色） */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 6px var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-panel);
+  color: var(--color-text);
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) {
+  background: var(--color-bg-elevated);
+  border-color: var(--color-text-secondary);
+}
+.btn-primary {
+  background: var(--color-accent-dim);
+  border-color: transparent;
+  color: var(--color-text-inverse);
+  font-weight: 600;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-accent);
+  border-color: transparent;
+}
+.btn-danger {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+.btn-danger:hover:not(:disabled) {
+  background: rgba(248, 113, 113, 0.1);
+  border-color: var(--color-danger);
+}
+
+.field {
+  padding: 6px var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-panel);
+  color: var(--color-text);
+  outline: none;
+}
+.field::placeholder {
+  color: var(--color-text-muted);
+}
+.field:focus {
+  border-color: var(--color-border-strong);
+}
+
+.notice {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  border: 1px solid var(--color-border);
+}
+.notice-success {
+  color: var(--color-accent);
+  border-color: var(--color-accent-dim);
+  background: rgba(34, 197, 94, 0.08);
+}
+.notice-error {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+  background: rgba(248, 113, 113, 0.08);
+}
+.notice-info {
+  color: var(--color-text-secondary);
+}
+
+/* iOS 风格开关（沿用 ssm） */
+.switch {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--color-border-strong);
+  transition: background 0.15s ease;
+  flex-shrink: 0;
+}
+.switch-on {
+  background: var(--color-accent-dim);
+}
+.switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-text);
+  transition: left 0.15s ease;
+}
+.switch-on .switch-knob {
+  left: 20px;
+}
+.switch-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}

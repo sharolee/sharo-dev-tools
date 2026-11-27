@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "cross-env NO_SANDBOX=1 electron-vite dev",
     "build": "electron-vite build",
-    "dist": "node -e \"require('fs').rmSync('release',{recursive:true,force:true})\" && npm run build && electron-builder",
+    "dist": "node -e \"require('fs').rmSync('release',{recursive:true,force:true})\" && npm run build && cross-env ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ TEMP=D:/tmp/sharo-build TMP=D:/tmp/sharo-build TMPDIR=D:/tmp/sharo-build ELECTRON_BUILDER_OFFLINE=true electron-builder --publish never && node scripts/reSign.cjs release",
     "dist:dir": "npm run build && electron-builder --dir",
     "preview": "electron-vite preview",
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
@@ -30,13 +30,17 @@
       "target": [
         "nsis",
         "portable"
-      ]
+      ],
+      "signtoolOptions": {
+        "certificateSubjectName": "SharoSessionManager Dev"
+      }
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "sharoDevTools"
+      "shortcutName": "sharoDevTools",
+      "include": "build/installer.nsh"
     }
   },
   "dependencies": {

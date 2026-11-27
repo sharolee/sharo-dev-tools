@@ -63,24 +63,10 @@ function frontmatterTags(skill: SkillRecord): string[] {
 }
 
 /** 与服务端一致：映射条目优先，frontmatter 作为可移植回退。 */
-function effectiveDomain(skills: SkillRecord[], skillsDir: string, draft: DomainDefinition[], skill: SkillRecord): string | null {
-  for (const domain of draft) {
-    if (domain.skills.some((raw) => skillByRaw(skills, skillsDir, raw)?.dirName === skill.dirName)) return domain.name
-  }
-  const tags = frontmatterTags(skill)
-  for (const domain of draft) {
-    if (tags.includes(domain.name.trim().toLowerCase())) return domain.name
-  }
-  return null
-}
-
-function classify(skills: SkillRecord[], skillsDir: string, draft: DomainDefinition[], skill: SkillRecord): 'user-command' | 'domain' | 'global' | 'issue' {
-  if (!skill.valid || skill.isLink) return 'issue'
-  if (!skill.modelInvocable) return 'user-command'
-  return effectiveDomain(skills, skillsDir, draft, skill) === null ? 'global' : 'domain'
-}
-
-/** 领域标签色板索引（按名称稳定哈希，同一领域在列表与领域卡片中颜色一致） */
+/**
+ * 领域标签色板索引（按名称稳定哈希，同一领域在列表与领域卡片中颜色一致）。
+ * 注：原 classify/effectiveDomain 的逐行计算已并入 rowInfoByDir 预计算表。
+ */
 const DOMAIN_COLOR_SLOTS = 6
 
 function domainColorIndex(name: string): number {
@@ -236,33 +222,95 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
     return state.skills.filter((s) => s.valid && s.modelInvocable && !s.isLink)
   }, [state])
 
+  /**
+   * 每行渲染信息预计算表。此前每行渲染都现场跑 classify/effectiveDomain，
+   * 而 effectiveDomain 内部每碰一个成员就做 O(全库) 的 find，整页重渲代价
+   * O(行数×领域×成员×技能库规模)——任何交互（开弹窗/勾选/搜索）都卡。
+   * 收敛为：草稿或技能库变化时算一次 O(库规模+映射规模)，渲染查表 O(1)。
+   */
+  const rowInfoByDir = useMemo(() => {
+    const map = new Map<string, { cat: 'user-command' | 'domain' | 'global' | 'issue'; dom: string | null; fromFrontmatter: boolean; assignable: boolean }>()
+    if (!state) return map
+
+    // raw → dirName 反查表（name / dirName / prefix__name 三种合法引用形式）
+    const rawToDir = new Map<string, string>()
+    const prefix = basename(skillsDir)
+    for (const s of state.skills) {
+      rawToDir.set(s.name.toLowerCase(), s.dirName)
+      rawToDir.set(s.dirName.toLowerCase(), s.dirName)
+      if (prefix) rawToDir.set(`${prefix}__${s.name}`.toLowerCase(), s.dirName)
+    }
+    const memberDirs = new Map<string, Set<string>>()
+    for (const d of draft) {
+      const dirs = new Set<string>()
+      for (const raw of d.skills) {
+        const dir = rawToDir.get(raw.trim().toLowerCase())
+        if (dir) dirs.add(dir)
+      }
+      memberDirs.set(d.name, dirs)
+    }
+
+    for (const s of state.skills) {
+      const assignable = s.valid && !s.isLink && s.modelInvocable
+      let cat: 'user-command' | 'domain' | 'global' | 'issue' = 'issue'
+      let dom: string | null = null
+      let fromFrontmatter = false
+      if (assignable) {
+        for (const d of draft) {
+          if (memberDirs.get(d.name)?.has(s.dirName)) { dom = d.name; break }
+        }
+        if (dom === null) {
+          const tags = frontmatterTags(s)
+          for (const d of draft) {
+            if (tags.includes(d.name.trim().toLowerCase())) { dom = d.name; fromFrontmatter = true; break }
+          }
+        }
+        cat = dom === null ? 'global' : 'domain'
+      }
+      map.set(s.dirName, { cat, dom, fromFrontmatter, assignable })
+    }
+    return map
+  }, [state, draft, skillsDir])
+
   const countsByDomain = useMemo(() => {
     const counts: Record<string, number> = {}
     for (const d of draft) counts[d.name] = 0
     for (const skill of eligibleSkills) {
-      const dom = effectiveDomain(state?.skills ?? [], skillsDir, draft, skill)
-      if (dom && counts[dom] !== undefined) counts[dom] += 1
+      const info = rowInfoByDir.get(skill.dirName)
+      if (info?.dom && counts[info.dom] !== undefined) counts[info.dom] += 1
     }
     return counts
-  }, [draft, eligibleSkills, state, skillsDir])
+  }, [draft, eligibleSkills, rowInfoByDir])
+
+  /** 由 frontmatter 自动归入（映射里没有）的技能数，按领域统计 */
+  const fmCountByDomain = useMemo(() => {
+    const counts: Record<string, number> = {}
+    for (const d of draft) counts[d.name] = 0
+    for (const skill of eligibleSkills) {
+      const info = rowInfoByDir.get(skill.dirName)
+      if (info?.fromFrontmatter && info.dom && counts[info.dom] !== undefined) counts[info.dom] += 1
+    }
+    return counts
+  }, [draft, eligibleSkills, rowInfoByDir])
 
   const visibleSkills = useMemo(() => {
     if (!state) return []
     const q = searchQuery.trim().toLowerCase()
     return state.skills.filter((s) => {
-      const dom = effectiveDomain(state.skills, skillsDir, draft, s)
+      const info = rowInfoByDir.get(s.dirName)
+      const dom = info?.dom ?? null
       if (q) {
         const haystack = [s.name, s.dirName, s.description, s.skillPath, dom ?? '全局', ...Object.values(s.frontmatter).map((v) => (typeof v === 'string' ? v : ''))].join(' ').toLowerCase()
         if (!haystack.includes(q)) return false
       }
-      const cat = classify(state.skills, skillsDir, draft, s)
+      const cat = info?.cat ?? 'issue'
       if (filterValue === '__global__' && cat !== 'global') return false
       if (filterValue === '__usercmd__' && cat !== 'user-command') return false
       if (filterValue === '__issues__' && s.valid && !s.isLink) return false
       if (filterValue.startsWith('d:') && dom !== filterValue.slice(2)) return false
       return true
     })
-  }, [state, searchQuery, filterValue, draft, skillsDir])
+  }, [state, searchQuery, filterValue, rowInfoByDir])
 
   const assignableVisible = useMemo(() => visibleSkills.filter((s) => s.valid && !s.isLink && s.modelInvocable), [visibleSkills])
 
@@ -480,16 +528,18 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
             </div>
           </div>
 
-          <div className="bulkbar" style={{ visibility: selected.size === 0 ? 'hidden' : 'visible' }}>
-            <span>已选 <strong>{selected.size}</strong> 个技能</span>
-            <select className="field" onChange={(e) => applyBulk(e.target.value)} aria-label="目标领域">
-              <option value="">选择目标领域…</option>
-              <option value="__new__">＋ 新建领域并分配</option>
-              {draft.map((d) => <option key={d.name} value={d.name}>移入：{d.name}</option>)}
-              <option value="__global__">移回全局（取消领域）</option>
-            </select>
-            <button type="button" className="btn btn-sm btn-ghost" onClick={clearSelection}>清空选择</button>
-          </div>
+          {selected.size > 0 && (
+            <div className="bulkbar">
+              <span>已选 <strong>{selected.size}</strong> 个技能</span>
+              <select className="field" onChange={(e) => applyBulk(e.target.value)} aria-label="目标领域">
+                <option value="">选择目标领域…</option>
+                <option value="__new__">＋ 新建领域并分配</option>
+                {draft.map((d) => <option key={d.name} value={d.name}>移入：{d.name}</option>)}
+                <option value="__global__">移回全局（取消领域）</option>
+              </select>
+              <button type="button" className="btn btn-sm btn-ghost" onClick={clearSelection}>清空选择</button>
+            </div>
+          )}
 
           <div className="table-wrap">
             <table className="data-table">
@@ -505,10 +555,11 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
               </thead>
               <tbody>
                 {visibleSkills.map((s) => {
-                  const assignable = s.valid && !s.isLink && s.modelInvocable
-                  const cat = classify(state?.skills ?? [], skillsDir, draft, s)
-                  const dom = effectiveDomain(state?.skills ?? [], skillsDir, draft, s)
-                  const fromFrontmatter = dom !== null && !draft.some((d) => d.name === dom && d.skills.some((raw) => skillByRaw(state?.skills ?? [], skillsDir, raw)?.dirName === s.dirName))
+                  const info = rowInfoByDir.get(s.dirName)
+                  const cat = info?.cat ?? 'issue'
+                  const dom = info?.dom ?? null
+                  const fromFrontmatter = info?.fromFrontmatter ?? false
+                  const assignable = info?.assignable ?? false
                   return (
                     <tr key={s.dirName} className={s.valid ? '' : 'row-invalid'} onClick={() => openDetail(s.dirName)} title="点击查看详情">
                       <td className="col-check"><input type="checkbox" className="row-check" checked={selected.has(s.dirName) && assignable} disabled={!assignable} onChange={(e) => toggleSelect(s.dirName, e.target.checked)} aria-label={`选择 ${esc(s.dirName)}`} /></td>
@@ -575,10 +626,7 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
                   </span>
                 )
               })
-              const fmCount = state ? eligibleSkills.filter((s) =>
-                frontmatterTags(s).includes(d.name.trim().toLowerCase()) &&
-                !d.skills.some((raw) => skillByRaw(state.skills, skillsDir, raw)?.dirName === s.dirName)
-              ).length : 0
+              const fmCount = fmCountByDomain[d.name] ?? 0
               return (
                 <div key={d.name} className={`domain-card${open ? '' : ' collapsed'}`}>
                   <div className="dc-head" onClick={() => toggleDomainExpanded(i)}>
@@ -631,15 +679,19 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
 
       {/* 技能详情弹窗（可拖右下角自定义宽高） */}
       <Modal open={detailSkill !== null} title={detailSkill ? `技能详情 · ${esc(detailSkill.name || detailSkill.dirName)}` : ''} onClose={() => setDetailSkill(null)} width={900} resizable>
-        {detailSkill && (
+        {detailSkill && (() => {
+          const detailInfo = rowInfoByDir.get(detailSkill.dirName)
+          const detailCat = detailInfo?.cat ?? 'issue'
+          const detailDom = detailInfo?.dom ?? null
+          return (
           <>
             <div className="detail-grid">
               <div><span className="dl">目录</span><strong>{esc(detailSkill.dirName)}</strong></div>
-              <div><span className="dl">当前分类</span><strong>{classify(state?.skills ?? [], skillsDir, draft, detailSkill) === 'user-command' ? '用户命令（/命令）' : (effectiveDomain(state?.skills ?? [], skillsDir, draft, detailSkill) ?? '全局')}</strong></div>
+              <div><span className="dl">当前分类</span><strong>{detailCat === 'user-command' ? '用户命令（/命令）' : (detailDom ?? '全局')}</strong></div>
               <div><span className="dl">文件数</span><strong>{esc(detailSkill.fileCount)}</strong></div>
               <div><span className="dl">总大小</span><strong>{esc(formatBytes(detailSkill.totalBytes))}</strong></div>
             </div>
-            {classify(state?.skills ?? [], skillsDir, draft, detailSkill) === 'user-command' && <div className="detail-warn">此技能标记为 disable-model-invocation：只能由用户手动触发，模型不会自动调用，也不能分配到领域。</div>}
+            {detailCat === 'user-command' && <div className="detail-warn">此技能标记为 disable-model-invocation：只能由用户手动触发，模型不会自动调用，也不能分配到领域。</div>}
             {detailSkill.issue && <div className="detail-warn">{esc(detailSkill.issue)}</div>}
             <div className="detail-path"><span className="dl">SKILL.md</span><code>{esc(detailSkill.skillPath || '—')}</code></div>
             {detailSkill.topDirs.length > 0 && <div className="detail-path"><span className="dl">子目录</span><code>{esc(detailSkill.topDirs.join(' · '))}</code></div>}
@@ -682,7 +734,8 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
               )}
             </div>
           </>
-        )}
+          )
+        })()}
       </Modal>
     </div>
   )

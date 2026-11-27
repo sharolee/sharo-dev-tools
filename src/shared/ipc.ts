@@ -16,7 +16,17 @@ export const IPC_CHANNELS = {
   tunnelCreate: 'devtools:tunnel-create',
   tunnelStop: 'devtools:tunnel-stop',
   tunnelStopAll: 'devtools:tunnel-stop-all',
-  appInfo: 'devtools:app-info'
+  appInfo: 'devtools:app-info',
+  /** 技能领域控制台：读取当前技能库与领域映射状态 */
+  skillConsoleState: 'devtools:skill-console-state',
+  /** 技能领域控制台：保存技能库目录与映射文件路径 */
+  skillConsoleConfig: 'devtools:skill-console-config',
+  /** 技能领域控制台：提交（校验 + 原子写）领域映射草稿 */
+  skillConsoleDomains: 'devtools:skill-console-domains',
+  /** 技能领域控制台：列出某技能目录下的附件文件 */
+  skillConsoleFiles: 'devtools:skill-console-files',
+  /** 技能领域控制台：读取单个附件文件内容（预览） */
+  skillConsoleFile: 'devtools:skill-console-file'
 } as const
 
 export type IpcChannelKey = keyof typeof IPC_CHANNELS

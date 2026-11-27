@@ -6,3 +6,4 @@
 import '../pages/port-scanner/PortScanner'
 import '../pages/cf-tunnel/CfTunnel'
 import '../pages/about/About'
+import '../pages/skilljack-console/SkilljackConsole'

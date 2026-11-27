@@ -114,6 +114,142 @@ export interface AppInfo {
   platform: string
 }
 
+// ---------------------------------------------------------------------------
+// 技能领域控制台（对标 skilljack admin/core.ts + admin/server.ts）
+// 技能库扫描、领域映射（domains.json）读写、SKILL.md 文件预览
+// ---------------------------------------------------------------------------
+
+export interface DomainDefinition {
+  name: string
+  description?: string
+  triggers?: string[]
+  antiTriggers?: string[]
+  skills: string[]
+}
+
+export interface DomainMap {
+  version?: number
+  domains: DomainDefinition[]
+}
+
+export interface SkillRecord {
+  dirName: string
+  /** Frontmatter `name`（非限定名） */
+  name: string
+  description: string
+  /** SKILL.md 绝对路径 */
+  skillPath: string
+  frontmatter: Record<string, unknown>
+  /** SKILL.md 全文，供详情页预览 */
+  content: string
+  fileCount: number
+  totalBytes: number
+  topDirs: string[]
+  /** 符号链接 / junction：服务端发现时会跳过 */
+  isLink: boolean
+  valid: boolean
+  issue?: string
+  /** disable-model-invocation: true 时不参与模型自动发现/路由 */
+  modelInvocable: boolean
+  /** 归入的领域（null = 全局） */
+  domain: string | null
+  /** 分配依据：map / frontmatter / null */
+  domainSource: 'map' | 'frontmatter' | null
+}
+
+export interface AdminStats {
+  total: number
+  valid: number
+  linked: number
+  eligible: number
+  global: number
+  /** 标记 disable-model-invocation，仅用户手动触发 */
+  userCommand: number
+  domainCount: number
+  byDomain: Record<string, number>
+  flatCatalogBytes: number
+  routedCatalogBytes: number
+  savedPercent: number
+}
+
+export interface AdminConfig {
+  skillsDir: string
+  mapPath: string
+}
+
+export interface AdminState {
+  skillsDir: string
+  mapPath: string
+  skills: SkillRecord[]
+  version: number
+  domains: DomainDefinition[]
+  stats: AdminStats
+  warnings: string[]
+  serverTime: string
+}
+
+export interface ValidationResult {
+  /** 校验通过且可安全写入的规范化映射 */
+  map: DomainMap
+  /** 阻塞性错误：非空时不得写入 */
+  errors: string[]
+  /** 非阻塞提示，值得在 UI 展示 */
+  warnings: string[]
+}
+
+export interface SkillFileEntry {
+  /** 相对技能目录的 POSIX 风格路径 */
+  path: string
+  name: string
+  /** 所在顶级子目录，根目录下文件为 "" */
+  group: string
+  size: number
+}
+
+export interface SkillFileContent {
+  path: string
+  size: number
+  /** UTF-8 文本；二进制或超限时为 null */
+  content: string | null
+  binary: boolean
+  oversized: boolean
+}
+
+export interface AdminPersistedPaths {
+  skillsDir: string
+  mapPath: string
+}
+
+/* ---------- 控制台 IPC 请求/响应 payload ---------- */
+
+export interface SkillConsoleStateRequest {
+  skillsDir?: string
+  mapPath?: string
+}
+
+export interface SkillConsoleConfigRequest {
+  skillsDir: string
+  mapPath: string
+}
+
+export interface SkillConsoleDomainsRequest {
+  skillsDir: string
+  mapPath: string
+  version: number
+  domains: DomainDefinition[]
+}
+
+export interface SkillConsoleFilesRequest {
+  skillsDir: string
+  dir: string
+}
+
+export interface SkillConsoleFileRequest {
+  skillsDir: string
+  dirName: string
+  path: string
+}
+
 /** preload 暴露给渲染进程的唯一入口（contextBridge，零 Node 原语） */
 export interface DevToolsApi {
   scanPorts(): Promise<ScanResult>
@@ -130,4 +266,23 @@ export interface DevToolsApi {
   tunnelStopAll(): Promise<{ ok: number; fail: number }>
   appInfo(): Promise<AppInfo>
   onMenuCommand(listener: (command: string, payload?: string) => void): () => void
+
+  /* ---- 技能领域控制台 ---- */
+  skillConsoleState(payload?: SkillConsoleStateRequest): Promise<AdminState>
+  skillConsoleConfig(payload: SkillConsoleConfigRequest): Promise<{
+    ok: boolean
+    backupPath?: string | null
+    state?: AdminState
+    error?: string
+  }>
+  skillConsoleDomains(payload: SkillConsoleDomainsRequest): Promise<{
+    ok: boolean
+    backupPath?: string | null
+    state?: AdminState
+    warnings?: string[]
+    errors?: string[]
+    error?: string
+  }>
+  skillConsoleFiles(payload: SkillConsoleFilesRequest): Promise<{ dir: string; files: SkillFileEntry[]; error?: string }>
+  skillConsoleFile(payload: SkillConsoleFileRequest): Promise<SkillFileContent & { error?: string }>
 }

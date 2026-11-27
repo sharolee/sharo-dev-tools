@@ -41,8 +41,16 @@ export function launcherLogDir(): string {
   return join(dataDir(), 'launcher_logs')
 }
 
+export function skillConsoleDir(): string {
+  return join(dataDir(), 'skilljack-console')
+}
+
+export function skillConsoleConfigFile(): string {
+  return join(skillConsoleDir(), 'config.json')
+}
+
 export function ensureDataDirs(): void {
-  for (const dir of [dataDir(), tunnelLogDir(), launcherLogDir()]) {
+  for (const dir of [dataDir(), tunnelLogDir(), launcherLogDir(), skillConsoleDir()]) {
     mkdirSync(dir, { recursive: true })
   }
 }

@@ -32,6 +32,7 @@ export function setupMenu(win: BrowserWindow, onAction: (action: MenuAction, pay
       submenu: [
         { label: '端口扫描', accelerator: 'CmdOrCtrl+1', click: action('goto', 'port-scanner') },
         { label: 'Cloudflare 快速通道', accelerator: 'CmdOrCtrl+2', click: action('goto', 'cf-tunnel') },
+        { label: '技能控制台', accelerator: 'CmdOrCtrl+3', click: action('goto', 'skilljack-console') },
         { type: 'separator' },
         { label: '关于 / 扩展指南', click: action('goto', 'about') }
       ]

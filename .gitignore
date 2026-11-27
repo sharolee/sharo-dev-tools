@@ -11,3 +11,5 @@ dist/
 .tmp-nsis/
 .tmp-ud/
 .tmp-ud2/
+.serena/
+.t3/

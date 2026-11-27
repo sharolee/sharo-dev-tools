@@ -163,7 +163,8 @@ export function registerIpcHandlers(): void {
 
   ipcMain.handle(
     IPC_CHANNELS.skillConsoleState,
-    async (_event, payload: SkillConsoleStateRequest): Promise<AdminState> => {
+    async (_event, payload: SkillConsoleStateRequest = {}): Promise<AdminState> => {
+      // 渲染端首次加载可不传 payload（契约 payload?），必须兜底空对象
       try {
         // 未显式传入路径时回退到已持久化配置，使控制台跨会话记住技能库/映射位置
         const persisted = readPersistedPaths(skillConsoleConfigFile())

@@ -80,6 +80,15 @@ function classify(skills: SkillRecord[], skillsDir: string, draft: DomainDefinit
   return effectiveDomain(skills, skillsDir, draft, skill) === null ? 'global' : 'domain'
 }
 
+/** 领域标签色板索引（按名称稳定哈希，同一领域在列表与领域卡片中颜色一致） */
+const DOMAIN_COLOR_SLOTS = 6
+
+function domainColorIndex(name: string): number {
+  let hash = 0
+  for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0
+  return hash % DOMAIN_COLOR_SLOTS
+}
+
 interface SkilljackConsolePageProps {
   ctx: ToolContext
 }
@@ -103,6 +112,10 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
   const [detailLoading, setDetailLoading] = useState(false)
   const [toast, setToast] = useState<{ message: string; kind: 'info' | 'success' | 'error' } | null>(null)
   const toastTimer = useRef<number | undefined>(undefined)
+  /** 领域面板宽度（px），拖中间分隔条调整 */
+  const [domainsWidth, setDomainsWidth] = useState(400)
+  const layoutRef = useRef<HTMLDivElement | null>(null)
+  const dragRef = useRef<{ startX: number; startWidth: number } | null>(null)
 
   const skillsDir = state?.skillsDir ?? ''
   const mapPath = state?.mapPath ?? ''
@@ -114,6 +127,32 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
     setToast({ message, kind })
     toastTimer.current = window.setTimeout(() => setToast(null), 4200)
   }, [])
+
+  // ---------- 领域面板宽度拖拽 ----------
+
+  const onDividerMouseDown = useCallback((event: React.MouseEvent) => {
+    event.preventDefault()
+    dragRef.current = { startX: event.clientX, startWidth: domainsWidth }
+    const onMove = (move: MouseEvent): void => {
+      const rect = layoutRef.current?.getBoundingClientRect()
+      if (!dragRef.current || !rect) return
+      // 技能库至少保留 480px；领域面板最小 260px
+      const max = Math.max(300, rect.width - 480)
+      const width = Math.min(max, Math.max(260, dragRef.current.startWidth + (dragRef.current.startX - move.clientX)))
+      setDomainsWidth(width)
+    }
+    const onUp = (): void => {
+      dragRef.current = null
+      window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('mouseup', onUp)
+      document.body.style.cursor = ''
+      document.body.style.userSelect = ''
+    }
+    document.body.style.cursor = 'col-resize'
+    document.body.style.userSelect = 'none'
+    window.addEventListener('mousemove', onMove)
+    window.addEventListener('mouseup', onUp)
+  }, [domainsWidth])
 
   // ---------- 加载状态 ----------
 
@@ -404,12 +443,12 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
         </div>
       </div>
 
-      {state && state.warnings.length && (
+      {state && state.warnings.length > 0 && (
         <div className="notice notice-info">{state.warnings.join('；')}</div>
       )}
       {toast && <div className={`toast toast-${toast.kind}`}>{toast.message}</div>}
 
-      <div className="layout">
+      <div className="layout" ref={layoutRef}>
         <section className="panel skills-panel">
           <div className="panel-head">
             <div className="panel-title">
@@ -485,7 +524,7 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
                       <td className="col-domain">
                         {cat === 'issue' ? <span className="tag tag-danger">异常</span> : cat === 'user-command' ? <span className="tag tag-usercmd">用户命令</span> : dom === null ? <span className="tag tag-plain">全局</span> : (
                           <>
-                            <span className="tag tag-domain">{esc(dom)}</span>
+                            <span className={`tag tag-domain tag-dc${domainColorIndex(dom)}`}>{esc(dom)}</span>
                             {fromFrontmatter && <span className="tag tag-warning" title="由 SKILL.md frontmatter 的 domain 字段归入，需改 SKILL.md 才能移出">frontmatter</span>}
                             {s.domain !== dom && <span className="dot-unsaved" title="未保存" />}
                           </>
@@ -504,7 +543,15 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
           </div>
         </section>
 
-        <aside className="panel domains-panel">
+        <div
+          className="layout-divider"
+          role="separator"
+          aria-orientation="vertical"
+          title="拖动调整领域面板宽度"
+          onMouseDown={onDividerMouseDown}
+        />
+
+        <aside className="panel domains-panel" style={{ width: domainsWidth }}>
           <div className="panel-head">
             <div className="panel-title">
               <h2>领域</h2>
@@ -517,10 +564,12 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
             {draft.length === 0 && <div className="empty-inline">还没有领域。点击「+ 新建领域」，或在左侧多选技能后批量分配。</div>}
             {draft.map((d, i) => {
               const open = expandedDomains.has(i)
+              const colorIdx = domainColorIndex(d.name)
               const members = d.skills.map((raw) => {
                 const s = skillByRaw(state?.skills ?? [], skillsDir, raw)
                 return (
                   <span key={raw} className="chip" title={esc(raw)}>
+                    <span className={`dc-dot dc-color-${colorIdx}`} aria-hidden="true" />
                     {esc(s?.name ?? raw)}
                     <button type="button" className="chip-x" onClick={(e) => { e.stopPropagation(); removeDomainMember(i, raw) }} title="移回全局">×</button>
                   </span>
@@ -534,6 +583,7 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
                 <div key={d.name} className={`domain-card${open ? '' : ' collapsed'}`}>
                   <div className="dc-head" onClick={() => toggleDomainExpanded(i)}>
                     <button type="button" className="dc-toggle" onClick={(e) => { e.stopPropagation(); toggleDomainExpanded(i) }} aria-expanded={open} title={open ? '收起' : '展开编辑'}>{open ? '▾' : '▸'}</button>
+                    <span className={`dc-dot dc-color-${colorIdx}`} aria-hidden="true" title="领域标识色（与技能列表领域标签同色）" />
                     {open ? (
                       <input className="dc-name" defaultValue={d.name} onChange={(e) => updateDomainField(i, 'name', e.target.value.trim())} aria-label="领域名称" spellCheck={false} />
                     ) : (
@@ -579,8 +629,8 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
         </div>
       </Modal>
 
-      {/* 技能详情弹窗 */}
-      <Modal open={detailSkill !== null} title={detailSkill ? `技能详情 · ${esc(detailSkill.name || detailSkill.dirName)}` : ''} onClose={() => setDetailSkill(null)} width={900}>
+      {/* 技能详情弹窗（可拖右下角自定义宽高） */}
+      <Modal open={detailSkill !== null} title={detailSkill ? `技能详情 · ${esc(detailSkill.name || detailSkill.dirName)}` : ''} onClose={() => setDetailSkill(null)} width={900} resizable>
         {detailSkill && (
           <>
             <div className="detail-grid">
@@ -592,9 +642,9 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
             {classify(state?.skills ?? [], skillsDir, draft, detailSkill) === 'user-command' && <div className="detail-warn">此技能标记为 disable-model-invocation：只能由用户手动触发，模型不会自动调用，也不能分配到领域。</div>}
             {detailSkill.issue && <div className="detail-warn">{esc(detailSkill.issue)}</div>}
             <div className="detail-path"><span className="dl">SKILL.md</span><code>{esc(detailSkill.skillPath || '—')}</code></div>
-            {detailSkill.topDirs.length && <div className="detail-path"><span className="dl">子目录</span><code>{esc(detailSkill.topDirs.join(' · '))}</code></div>}
-            {frontmatterTags(detailSkill).length && <div className="detail-warn">此技能的 frontmatter 声明了 domain: {esc(frontmatterTags(detailSkill).join(', '))}。即使从映射中移除，服务端仍会按该字段归域；要彻底移回全局，请修改 SKILL.md。</div>}
-            <h4>frontmatter</h4>
+            {detailSkill.topDirs.length > 0 && <div className="detail-path"><span className="dl">子目录</span><code>{esc(detailSkill.topDirs.join(' · '))}</code></div>}
+            {frontmatterTags(detailSkill).length > 0 && <div className="detail-warn">此技能的 frontmatter 声明了 domain: {esc(frontmatterTags(detailSkill).join(', '))}。即使从映射中移除，服务端仍会按该字段归域；要彻底移回全局，请修改 SKILL.md。</div>}
+            <h4 className="detail-section-title">frontmatter</h4>
             <table className="kv">
               <tbody>
                 {Object.entries(detailSkill.frontmatter).map(([k, v]) => (

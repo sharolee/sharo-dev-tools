@@ -13,9 +13,11 @@ interface ModalProps {
   width?: number
   /** 是否允许 Esc / 点击遮罩关闭（危险操作可关掉强制选择） */
   closable?: boolean
+  /** 是否允许用户拖拽右下角自定义宽高（内容区自动撑满剩余高度） */
+  resizable?: boolean
 }
 
-export default function Modal({ open, title, onClose, children, footer, width = 560, closable = true }: ModalProps): React.JSX.Element | null {
+export default function Modal({ open, title, onClose, children, footer, width = 560, closable = true, resizable = false }: ModalProps): React.JSX.Element | null {
   useEffect(() => {
     if (!open || !closable) return
     const onKeyDown = (event: KeyboardEvent): void => {
@@ -31,7 +33,7 @@ export default function Modal({ open, title, onClose, children, footer, width = 
     <div className="modal-overlay" role="presentation" onMouseDown={(event) => {
       if (closable && event.target === event.currentTarget) onClose()
     }}>
-      <div className="modal" role="dialog" aria-modal="true" aria-label={title} style={{ width }}>
+      <div className={`modal${resizable ? ' is-resizable' : ''}`} role="dialog" aria-modal="true" aria-label={title} style={{ width }}>
         <div className="modal-header">
           <span className="modal-title">{title}</span>
           {closable && (

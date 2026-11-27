@@ -4,13 +4,36 @@
  */
 
 import { app, ipcMain } from 'electron'
+import { basename } from 'path'
 import { IPC_CHANNELS } from '@shared/ipc'
-import type { CreateTunnelRequest, OpResult, SaveLauncherRequest } from '@shared/types'
-import { dataDir } from '../config'
+import type {
+  AdminConfig,
+  AdminState,
+  CreateTunnelRequest,
+  OpResult,
+  SaveLauncherRequest,
+  SkillConsoleConfigRequest,
+  SkillConsoleDomainsRequest,
+  SkillConsoleFileRequest,
+  SkillConsoleFilesRequest,
+  SkillConsoleStateRequest,
+  SkillFileContent,
+  SkillFileEntry,
+} from '@shared/types'
+import { dataDir, skillConsoleConfigFile } from '../config'
 import { appendLog } from '../logger'
 import * as cloudflared from '../services/cloudflared'
 import * as launchers from '../services/launcher-store'
 import { getWindowsProcInfo, killProcess, scanListeners } from '../services/process-scan'
+import {
+  computeState,
+  listSkillFiles,
+  readPersistedPaths,
+  readSkillFile,
+  validateDomainMap,
+  writeDomainMap,
+  writePersistedPaths,
+} from '../services/skill-console'
 
 function fail(error: unknown, fallback: string): OpResult {
   appendLog('error', `ipc failure: ${error instanceof Error ? error.stack ?? error.message : String(error)}`)
@@ -135,4 +158,111 @@ export function registerIpcHandlers(): void {
     dataDir: dataDir(),
     platform: process.platform
   }))
+
+  /* ---------------- 技能领域控制台 ---------------- */
+
+  ipcMain.handle(
+    IPC_CHANNELS.skillConsoleState,
+    async (_event, payload: SkillConsoleStateRequest): Promise<AdminState> => {
+      try {
+        // 未显式传入路径时回退到已持久化配置，使控制台跨会话记住技能库/映射位置
+        const persisted = readPersistedPaths(skillConsoleConfigFile())
+        const config: AdminConfig = {
+          skillsDir: payload.skillsDir ?? persisted.skillsDir,
+          mapPath: payload.mapPath ?? persisted.mapPath,
+        }
+        return computeState(config)
+      } catch (error) {
+        appendLog('error', `skillConsoleState failed: ${String(error)}`)
+        return {
+          skillsDir: payload.skillsDir ?? '',
+          mapPath: payload.mapPath ?? '',
+          skills: [],
+          version: 1,
+          domains: [],
+          stats: {
+            total: 0, valid: 0, linked: 0, eligible: 0, global: 0, userCommand: 0,
+            domainCount: 0, byDomain: {}, flatCatalogBytes: 0, routedCatalogBytes: 0, savedPercent: 0,
+          },
+          warnings: [error instanceof Error ? error.message : String(error)],
+          serverTime: new Date().toISOString(),
+        }
+      }
+    }
+  )
+
+  ipcMain.handle(
+    IPC_CHANNELS.skillConsoleConfig,
+    async (_event, payload: SkillConsoleConfigRequest): Promise<{ ok: boolean; backupPath?: string | null; state?: AdminState; error?: string }> => {
+      try {
+        const { backupPath } = writePersistedPaths(skillConsoleConfigFile(), {
+          skillsDir: payload.skillsDir,
+          mapPath: payload.mapPath,
+        })
+        const state = computeState({ skillsDir: payload.skillsDir, mapPath: payload.mapPath })
+        return { ok: true, backupPath, state }
+      } catch (error) {
+        appendLog('error', `skillConsoleConfig failed: ${String(error)}`)
+        return {
+          ok: false,
+          error: `路径保存失败：${error instanceof Error ? error.message : String(error)}`,
+        }
+      }
+    }
+  )
+
+  ipcMain.handle(
+    IPC_CHANNELS.skillConsoleDomains,
+    async (_event, payload: SkillConsoleDomainsRequest): Promise<{ ok: boolean; backupPath?: string | null; state?: AdminState; warnings?: string[]; errors?: string[]; error?: string }> => {
+      try {
+        const state = computeState({ skillsDir: payload.skillsDir, mapPath: payload.mapPath })
+        const prefix = state.skillsDir ? basename(state.skillsDir) : ''
+        const result = validateDomainMap(payload, state.skills, prefix)
+        if (result.errors.length > 0) {
+          return { ok: false, errors: result.errors, warnings: result.warnings }
+        }
+        if (!state.mapPath) {
+          return { ok: false, error: '未配置领域映射路径', warnings: result.warnings }
+        }
+        const { backupPath } = writeDomainMap(state.mapPath, result.map)
+        const saved = computeState({ skillsDir: state.skillsDir, mapPath: state.mapPath })
+        return { ok: true, backupPath, warnings: result.warnings, state: saved }
+      } catch (error) {
+        appendLog('error', `skillConsoleDomains failed: ${String(error)}`)
+        return { ok: false, error: `领域映射保存失败：${error instanceof Error ? error.message : String(error)}` }
+      }
+    }
+  )
+
+  ipcMain.handle(
+    IPC_CHANNELS.skillConsoleFiles,
+    async (_event, payload: SkillConsoleFilesRequest): Promise<{ dir: string; files: SkillFileEntry[]; error?: string }> => {
+      try {
+        const files = listSkillFiles(payload.skillsDir, payload.dir)
+        return { dir: payload.dir, files }
+      } catch (error) {
+        appendLog('error', `skillConsoleFiles failed: ${String(error)}`)
+        return { dir: payload.dir, files: [], error: error instanceof Error ? error.message : String(error) }
+      }
+    }
+  )
+
+  ipcMain.handle(
+    IPC_CHANNELS.skillConsoleFile,
+    async (_event, payload: SkillConsoleFileRequest): Promise<SkillFileContent & { error?: string }> => {
+      try {
+        return readSkillFile(payload.skillsDir, payload.dirName, payload.path)
+      } catch (error) {
+        appendLog('error', `skillConsoleFile failed: ${String(error)}`)
+        return {
+          path: payload.path,
+          size: 0,
+          content: null,
+          binary: false,
+          oversized: false,
+          error: error instanceof Error ? error.message : String(error),
+        }
+      }
+    }
+  )
 }

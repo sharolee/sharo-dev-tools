@@ -6,7 +6,7 @@
  */
 
 import { app, BrowserWindow, dialog, shell } from 'electron'
-import { existsSync, mkdirSync, writeFileSync, rmSync } from 'fs'
+import { mkdirSync, writeFileSync, rmSync } from 'fs'
 import { dirname, join } from 'path'
 import { appendLog, initLogger } from './logger'
 import { registerIpcHandlers } from './ipc'

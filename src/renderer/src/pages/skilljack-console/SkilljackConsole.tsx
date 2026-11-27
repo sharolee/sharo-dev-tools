@@ -562,7 +562,7 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
                   const assignable = info?.assignable ?? false
                   return (
                     <tr key={s.dirName} className={s.valid ? '' : 'row-invalid'} onClick={() => openDetail(s.dirName)} title="点击查看详情">
-                      <td className="col-check"><input type="checkbox" className="row-check" checked={selected.has(s.dirName) && assignable} disabled={!assignable} onChange={(e) => toggleSelect(s.dirName, e.target.checked)} aria-label={`选择 ${esc(s.dirName)}`} /></td>
+                      <td className="col-check" onClick={(e) => e.stopPropagation()}><input type="checkbox" className="row-check" checked={selected.has(s.dirName) && assignable} disabled={!assignable} onChange={(e) => toggleSelect(s.dirName, e.target.checked)} aria-label={`选择 ${esc(s.dirName)}`} /></td>
                       <td>
                         <div className="skill-name">{esc(s.name || s.dirName)}
                           {s.isLink && <span className="tag tag-danger">链接跳过</span>}
@@ -582,7 +582,7 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
                         )}
                       </td>
                       <td className="col-num">{s.valid ? esc(s.fileCount) : '—'}</td>
-                      <td className="col-act"><button type="button" className="btn btn-sm btn-ghost btn-detail">详情</button></td>
+                      <td className="col-act" onClick={(e) => e.stopPropagation()}><button type="button" className="btn btn-sm btn-ghost btn-detail" onClick={() => openDetail(s.dirName)}>详情</button></td>
                     </tr>
                   )
                 })}

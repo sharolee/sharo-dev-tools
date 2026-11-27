@@ -1,7 +1,7 @@
 /**
  * lib/tools.ts — 可扩展工具注册表（对标 devtools registry.py 的 @register）。
  * 新增工具：写页面组件 → 调用 registerTool → 在 tools/index.ts import 触发注册，
- * 侧边栏与「工具」菜单自动出现，无需改动 App。
+ * 顶部「工具」菜单自动出现，无需改动 App。
  */
 
 import type { Listener } from '@shared/types'

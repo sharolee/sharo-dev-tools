@@ -46,6 +46,5 @@
   --shadow-panel: 0 1px 3px rgba(0, 0, 0, 0.4);
 
   /* ---- 布局 ---- */
-  --sidebar-width: 220px;
   --statusbar-height: 28px;
 }

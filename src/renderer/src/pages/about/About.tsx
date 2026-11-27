@@ -43,7 +43,7 @@ function AboutPage(): React.JSX.Element {
           </li>
           <li>
             <strong>注册工具</strong>
-            <p>在组件模块顶层调用 <code>registerTool(&#123; key, name, icon, description, order, render &#125;)</code>；侧边栏与「工具」菜单会自动出现新条目。</p>
+            <p>在组件模块顶层调用 <code>registerTool(&#123; key, name, icon, description, order, render &#125;)</code>；顶部「工具」菜单会自动出现新条目。</p>
           </li>
           <li>
             <strong>接入注册表</strong>

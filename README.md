@@ -20,7 +20,7 @@ Windows 桌面开发工具箱（Electron）。功能对标 `D:\Projects\Test\src
 - 自动从日志捕获公网 URL，登记表持久化；发现、停止指定/全部通道，12 秒自动刷新可选。
 
 ### 🧩 可扩展
-- 渲染进程有工具注册表（对标 devtools 的 `@register`）：侧边栏与「工具」菜单由注册表生成。
+- 渲染进程有工具注册表（对标 devtools 的 `@register`）：顶部「工具」菜单由注册表生成。
 - 新增工具三步见应用内「关于 / 扩展指南」页。
 
 ## 开发
@@ -43,7 +43,7 @@ npm run dist       # electron-builder → release/（nsis 安装包 + portable e
 ## Windows 标准界面约定
 
 - 常驻原生菜单栏：文件（重新扫描 / 启动管理 / 退出）、工具（各工具切换）、帮助（使用说明 / 关于）。
-- 左侧工具导航 + 主内容区 + 底部状态栏；模态对话框带标题栏与右上关闭钮，按钮右对齐。
+- 原生菜单栏承担全部工具导航（文件/工具/帮助）；窗口主体 = 内容区 + 底部状态栏；模态对话框带标题栏与右上关闭钮，按钮右对齐。
 - 深色主题 token 与 sharoSessionManager 一致（`src/renderer/src/styles/tokens.css`）。
 
 ## 目录结构

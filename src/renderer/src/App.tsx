@@ -13,8 +13,9 @@ interface Notice {
 }
 
 /**
- * 应用外壳：Windows 标准布局（原生菜单栏已由主进程安装）+ 左侧工具导航 + 内容区 + 底部状态栏。
- * 工具页面由注册表驱动；菜单（文件/工具/帮助）事件经 preload 订阅后统一在这里分发。
+ * 应用外壳：工具切换只走原生菜单栏（文件/工具/帮助，由主进程安装），
+ * 窗口主体仅保留内容区 + 底部状态栏，为工具页面留出最大空间。
+ * 工具页面由注册表驱动；菜单事件经 preload 订阅后统一在这里分发。
  */
 function App(): React.JSX.Element {
   const tools = useMemo(() => allTools(), [])
@@ -76,33 +77,9 @@ function App(): React.JSX.Element {
 
   return (
     <div className="app-shell">
-      <div className="workbench">
-        <aside className="sidebar">
-          <div className="sidebar-brand">
-            <div className="brand-name">sharoDevTools</div>
-            <div className="brand-subtitle">本机开发工具箱</div>
-          </div>
-          <nav className="sidebar-nav" aria-label="工具导航">
-            {tools.map((tool) => (
-              <button
-                key={tool.key}
-                type="button"
-                className={`sidebar-item${activeTool?.key === tool.key ? ' active' : ''}`}
-                onClick={() => setActiveKey(tool.key)}
-                title={tool.description}
-              >
-                <span className="sidebar-icon" aria-hidden="true">{tool.icon}</span>
-                <span>{tool.name}</span>
-              </button>
-            ))}
-          </nav>
-          <div className="sidebar-footer">已注册工具：{tools.length}</div>
-        </aside>
-
-        <main className="content">
-          {activeTool ? activeTool.render(ctx) : <div className="empty-state">未注册任何工具</div>}
-        </main>
-      </div>
+      <main className="content">
+        {activeTool ? activeTool.render(ctx) : <div className="empty-state">未注册任何工具</div>}
+      </main>
 
       <footer className="statusbar">
         <span>{activeTool?.description ?? ''}</span>

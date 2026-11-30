@@ -685,6 +685,8 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
           const detailDom = detailInfo?.dom ?? null
           return (
           <>
+            {/* 元信息区限高内滚：frontmatter 长内容不再把全文/附件区挤出视口 */}
+            <div className="detail-meta">
             <div className="detail-grid">
               <div><span className="dl">目录</span><strong>{esc(detailSkill.dirName)}</strong></div>
               <div><span className="dl">当前分类</span><strong>{detailCat === 'user-command' ? '用户命令（/命令）' : (detailDom ?? '全局')}</strong></div>
@@ -705,6 +707,7 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
                 {Object.keys(detailSkill.frontmatter).length === 0 && <tr><td colSpan={2} className="muted">无</td></tr>}
               </tbody>
             </table>
+            </div>
             <div className="view-bar">
               <button type="button" className={`view-tab${detailActivePath === '' ? ' is-active' : ''}`} onClick={() => { setDetailActivePath(''); setDetailFilesOpen(false) }}>SKILL.md 全文</button>
               <button type="button" className="btn btn-sm btn-ghost" onClick={() => {

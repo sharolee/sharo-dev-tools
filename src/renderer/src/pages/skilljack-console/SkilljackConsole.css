@@ -225,6 +225,14 @@
 .skill-issue { font-size: var(--font-size-xs); color: var(--color-danger); margin-top: 2px; }
 .col-desc { color: var(--color-text-secondary); }
 
+.detail-meta {
+  /* 元信息（概览 + 告警 + frontmatter 表）限高内滚：长 frontmatter 不再把
+     SKILL.md 全文 / 附件区挤出可视区（如 preflight-no-false-start 这类长描述技能） */
+  max-height: 40vh;
+  overflow-y: auto;
+  flex-shrink: 0;
+  padding-right: var(--space-1);
+}
 .detail-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

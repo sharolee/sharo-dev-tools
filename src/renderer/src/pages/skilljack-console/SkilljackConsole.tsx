@@ -25,8 +25,8 @@ const MAX_PREVIEW_BYTES = 1024 * 1024
 
 function formatBytes(n: number): string {
   if (n < 1024) return `${n} B`
-  if (n < 1024 * 1024) return `${(n / 1024 / 1024).toFixed(2)} MB`
-  return `${(n / 1024).toFixed(1)} KB`
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`
+  return `${(n / 1024 / 1024).toFixed(2)} MB`
 }
 
 function esc(value: unknown): string {
@@ -687,18 +687,20 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
           <>
             {/* 元信息区限高内滚：frontmatter 长内容不再把全文/附件区挤出视口 */}
             <div className="detail-meta">
-            <div className="detail-grid">
-              <div><span className="dl">目录</span><strong>{esc(detailSkill.dirName)}</strong></div>
-              <div><span className="dl">当前分类</span><strong>{detailCat === 'user-command' ? '用户命令（/命令）' : (detailDom ?? '全局')}</strong></div>
-              <div><span className="dl">文件数</span><strong>{esc(detailSkill.fileCount)}</strong></div>
-              <div><span className="dl">总大小</span><strong>{esc(formatBytes(detailSkill.totalBytes))}</strong></div>
+            <div className="detail-summary">
+              <span className="dl">SKILL.md</span>
+              {detailCat === 'issue'
+                ? <span className="tag tag-danger">异常</span>
+                : detailCat === 'user-command'
+                  ? <span className="tag tag-usercmd" title="只能由用户手动触发，模型不会自动调用，也不能分配到领域">用户命令（/命令）</span>
+                  : detailDom === null
+                    ? <span className="tag tag-plain">全局</span>
+                    : <span className={`tag tag-domain tag-dc${domainColorIndex(detailDom)}`}>{esc(detailDom)}</span>}
+              <span className="detail-summary-stat">{esc(detailSkill.fileCount)} files · {esc(formatBytes(detailSkill.totalBytes))}</span>
             </div>
-            {detailCat === 'user-command' && <div className="detail-warn">此技能标记为 disable-model-invocation：只能由用户手动触发，模型不会自动调用，也不能分配到领域。</div>}
             {detailSkill.issue && <div className="detail-warn">{esc(detailSkill.issue)}</div>}
-            <div className="detail-path"><span className="dl">SKILL.md</span><code>{esc(detailSkill.skillPath || '—')}</code></div>
-            {detailSkill.topDirs.length > 0 && <div className="detail-path"><span className="dl">子目录</span><code>{esc(detailSkill.topDirs.join(' · '))}</code></div>}
+            <div className="detail-path"><code>{esc(detailSkill.skillPath || '—')}</code></div>
             {frontmatterTags(detailSkill).length > 0 && <div className="detail-warn">此技能的 frontmatter 声明了 domain: {esc(frontmatterTags(detailSkill).join(', '))}。即使从映射中移除，服务端仍会按该字段归域；要彻底移回全局，请修改 SKILL.md。</div>}
-            <h4 className="detail-section-title">frontmatter</h4>
             <table className="kv">
               <tbody>
                 {Object.entries(detailSkill.frontmatter).map(([k, v]) => (

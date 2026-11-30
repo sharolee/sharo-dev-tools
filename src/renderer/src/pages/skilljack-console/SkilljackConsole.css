@@ -226,38 +226,41 @@
 .col-desc { color: var(--color-text-secondary); }
 
 .detail-meta {
-  /* 元信息（概览 + 告警 + frontmatter 表）限高内滚：长 frontmatter 不再把
+  /* 元信息（摘要行 + 路径 + frontmatter 表）限高内滚：长 frontmatter 不再把
      SKILL.md 全文 / 附件区挤出可视区（如 preflight-no-false-start 这类长描述技能） */
-  max-height: 40vh;
+  max-height: 30vh;
   overflow-y: auto;
   flex-shrink: 0;
   padding-right: var(--space-1);
 }
-.detail-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3) var(--space-4);
-  margin-bottom: var(--space-3);
-}
-.detail-field, .detail-path {
+/* 摘要行：SKILL.md + 分类标签 + 文件数/总大小，一行放完 */
+.detail-summary {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-2);
 }
-.detail-field > span, .detail-path > span {
+.detail-summary .dl {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-}
-.detail-field > strong, .detail-path > strong {
-  font-weight: 500;
   font-size: var(--font-size-sm);
-  word-break: break-all;
+  font-weight: 600;
+}
+.detail-summary-stat {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+.detail-path {
+  min-width: 0;
+  margin-bottom: var(--space-2);
 }
 .detail-path > code {
   font-family: var(--font-family-mono);
   font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
+  word-break: break-all;
+  user-select: text;
 }
 .detail-warn {
   font-size: var(--font-size-sm);
@@ -269,12 +272,6 @@
   margin-bottom: var(--space-2);
 }
 .kv { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm); margin-top: var(--space-2); }
-.detail-section-title {
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  margin: var(--space-3) 0 0;
-}
 .kv th { text-align: left; padding: 2px var(--space-2); color: var(--color-text-secondary); font-weight: 500; white-space: nowrap; }
 .kv td { padding: 2px var(--space-2); border-bottom: 1px solid var(--color-border); word-break: break-all; color: var(--color-text); }
 .kv .muted { color: var(--color-text-muted); }
@@ -284,6 +281,7 @@
   gap: var(--space-2);
   margin: var(--space-2) 0;
   flex-wrap: wrap;
+  flex-shrink: 0;
 }
 .view-tab {
   padding: 2px var(--space-2);
@@ -303,9 +301,12 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-bg);
+  /* 至少 1.5 行可见：弹窗缩小或附件多时列表不被内容窗格挤压到不可点 */
+  min-height: 44px;
   max-height: 260px;
   overflow: auto;
   margin-top: var(--space-2);
+  flex-shrink: 0;
 }
 .file-empty {
   padding: var(--space-3);

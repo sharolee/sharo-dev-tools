@@ -696,7 +696,7 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
                   : detailDom === null
                     ? <span className="tag tag-plain">全局</span>
                     : <span className={`tag tag-domain tag-dc${domainColorIndex(detailDom)}`}>{esc(detailDom)}</span>}
-              <span className="detail-summary-stat">{esc(detailSkill.fileCount)} files · {esc(formatBytes(detailSkill.totalBytes))}</span>
+              <span className="detail-summary-stat">{esc(detailSkill.fileCount)} files, {esc(formatBytes(detailSkill.totalBytes))}</span>
             </div>
             {detailSkill.issue && <div className="detail-warn">{esc(detailSkill.issue)}</div>}
             <div className="detail-path"><code>{esc(detailSkill.skillPath || '—')}</code></div>

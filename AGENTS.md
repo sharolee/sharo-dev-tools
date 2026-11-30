@@ -4,8 +4,8 @@
 
 ## 1. 项目性质与目标
 - Windows 桌面开发工具箱（Electron）：端口扫描 + Cloudflare 快速通道起步，按注册表扩展更多工具。
-- 技术栈：electron 33 + electron-vite + React 18 + TypeScript + 原生 CSS（token 变量）；electron-builder 打包 Windows exe（nsis + portable）。
-- 运行时约束：仅 Windows 宿主；主进程负责所有系统交互（netstat/tasklist/PowerShell CIM/cloudflared），渲染进程零 Node 原语。
+- 技术栈：electron 45 + electron-vite + React 18 + TypeScript + 原生 CSS（token 变量）；electron-builder 打包 Windows exe（nsis + portable）。
+- 运行时约束：仅 Windows 宿主；主进程负责所有系统交互（netstat/tasklist/PowerShell CIM/cloudflared），渲染进程零 Node 原语，本机 Chromium 沙箱无法初始化，启动参数 `--no-sandbox` 由快捷方式 / `scripts\launch.cmd` 提供，应用内 appendSwitch 仅兜底（preload 只经 contextBridge 桥接 IPC）；不写全局 `ELECTRON_DISABLE_SANDBOX`。
 
 ## 2. 目录结构
 - `src/main/`：主进程（services/ 系统采集与操作，ipc/ 通道注册，menu.ts 原生菜单）。

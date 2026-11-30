@@ -6,7 +6,7 @@
   "author": "sharoDevTools",
   "private": true,
   "scripts": {
-    "dev": "cross-env NO_SANDBOX=1 electron-vite dev",
+    "dev": "electron-vite dev",
     "build": "electron-vite build",
     "dist": "node -e \"require('fs').rmSync('release',{recursive:true,force:true})\" && npm run build && cross-env ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ TEMP=D:/tmp/sharo-build TMP=D:/tmp/sharo-build TMPDIR=D:/tmp/sharo-build ELECTRON_BUILDER_OFFLINE=true electron-builder --publish never && node scripts/reSign.cjs release",
     "dist:dir": "npm run build && electron-builder --dir",
@@ -53,7 +53,7 @@
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^4.3.4",
     "cross-env": "^10.1.0",
-    "electron": "^33.3.1",
+    "electron": "^45.5.0",
     "electron-builder": "^26.18.0",
     "electron-vite": "^2.3.0",
     "typescript": "^5.7.2",

@@ -29,10 +29,11 @@ function formatBytes(n: number): string {
   return `${(n / 1024 / 1024).toFixed(2)} MB`
 }
 
-function esc(value: unknown): string {
-  const map: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
-  return String(value ?? '').replace(/[&<>"']/g, (c) => map[c])
-}
+/**
+ * 注意：不要在此文件手工转义文本。React JSX 的文本节点与属性会自动转义，
+ * 预先 & → &amp; 会被二次转义，界面显示成 &amp; / &quot; 字面量（原 Streamlit
+ * 版移植残留的手工转义，已移除）。需要原样展示的数据直接渲染即可。
+ */
 
 function truncate(text: string, max: number): string {
   return text.length > max ? `${text.slice(0, max)}…` : text
@@ -562,26 +563,26 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
                   const assignable = info?.assignable ?? false
                   return (
                     <tr key={s.dirName} className={s.valid ? '' : 'row-invalid'} onClick={() => openDetail(s.dirName)} title="点击查看详情">
-                      <td className="col-check" onClick={(e) => e.stopPropagation()}><input type="checkbox" className="row-check" checked={selected.has(s.dirName) && assignable} disabled={!assignable} onChange={(e) => toggleSelect(s.dirName, e.target.checked)} aria-label={`选择 ${esc(s.dirName)}`} /></td>
+                      <td className="col-check" onClick={(e) => e.stopPropagation()}><input type="checkbox" className="row-check" checked={selected.has(s.dirName) && assignable} disabled={!assignable} onChange={(e) => toggleSelect(s.dirName, e.target.checked)} aria-label={`选择 ${s.dirName}`} /></td>
                       <td>
-                        <div className="skill-name">{esc(s.name || s.dirName)}
+                        <div className="skill-name">{s.name || s.dirName}
                           {s.isLink && <span className="tag tag-danger">链接跳过</span>}
                           {!s.valid && !s.isLink && <span className="tag tag-danger">无效</span>}
                         </div>
-                        <div className="skill-meta" title={esc(s.skillPath)}>{esc(s.dirName)}</div>
-                        {s.issue && <div className="skill-issue">{esc(s.issue)}</div>}
+                        <div className="skill-meta" title={s.skillPath}>{s.dirName}</div>
+                        {s.issue && <div className="skill-issue">{s.issue}</div>}
                       </td>
-                      <td className="col-desc"><span title={esc(s.description)}>{esc(truncate(s.description || '—', 110))}</span></td>
+                      <td className="col-desc"><span title={s.description}>{truncate(s.description || '—', 110)}</span></td>
                       <td className="col-domain">
                         {cat === 'issue' ? <span className="tag tag-danger">异常</span> : cat === 'user-command' ? <span className="tag tag-usercmd">用户命令</span> : dom === null ? <span className="tag tag-plain">全局</span> : (
                           <>
-                            <span className={`tag tag-domain tag-dc${domainColorIndex(dom)}`}>{esc(dom)}</span>
+                            <span className={`tag tag-domain tag-dc${domainColorIndex(dom)}`}>{dom}</span>
                             {fromFrontmatter && <span className="tag tag-warning" title="由 SKILL.md frontmatter 的 domain 字段归入，需改 SKILL.md 才能移出">frontmatter</span>}
                             {s.domain !== dom && <span className="dot-unsaved" title="未保存" />}
                           </>
                         )}
                       </td>
-                      <td className="col-num">{s.valid ? esc(s.fileCount) : '—'}</td>
+                      <td className="col-num">{s.valid ? s.fileCount : '—'}</td>
                       <td className="col-act" onClick={(e) => e.stopPropagation()}><button type="button" className="btn btn-sm btn-ghost btn-detail" onClick={() => openDetail(s.dirName)}>详情</button></td>
                     </tr>
                   )
@@ -619,9 +620,9 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
               const members = d.skills.map((raw) => {
                 const s = skillByRaw(state?.skills ?? [], skillsDir, raw)
                 return (
-                  <span key={raw} className="chip" title={esc(raw)}>
+                  <span key={raw} className="chip" title={raw}>
                     <span className={`dc-dot dc-color-${colorIdx}`} aria-hidden="true" />
-                    {esc(s?.name ?? raw)}
+                    {s?.name ?? raw}
                     <button type="button" className="chip-x" onClick={(e) => { e.stopPropagation(); removeDomainMember(i, raw) }} title="移回全局">×</button>
                   </span>
                 )
@@ -635,7 +636,7 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
                     {open ? (
                       <input className="dc-name" defaultValue={d.name} onChange={(e) => updateDomainField(i, 'name', e.target.value.trim())} aria-label="领域名称" spellCheck={false} />
                     ) : (
-                      <span className="dc-name-static" title={esc(d.name)} onClick={() => toggleDomainExpanded(i)}>{esc(d.name)}</span>
+                      <span className="dc-name-static" title={d.name} onClick={() => toggleDomainExpanded(i)}>{d.name}</span>
                     )}
                     <span className="dc-count">{countsByDomain[d.name] ?? 0} 个技能</span>
                     <button type="button" className={`icon-btn dc-del${open ? '' : ' dc-del-collapsed'}`} onClick={(e) => { e.stopPropagation(); deleteDomain(i) }} title="删除领域（成员移回全局）" aria-label="删除领域">×</button>
@@ -649,7 +650,7 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
                       {fmCount > 0 && <div className="dc-note">另有 {fmCount} 个技能由 SKILL.md 的 <code>domain</code> 自动归入；要移出需修改该技能文件。</div>}
                     </>
                   ) : (
-                    <div className="dc-collapsed-desc">{esc(d.description || '（暂无描述，点击展开编辑）')}</div>
+                    <div className="dc-collapsed-desc">{d.description || '（暂无描述，点击展开编辑）'}</div>
                   )}
                 </div>
               )
@@ -678,7 +679,7 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
       </Modal>
 
       {/* 技能详情弹窗（可拖右下角自定义宽高） */}
-      <Modal open={detailSkill !== null} title={detailSkill ? `技能详情 · ${esc(detailSkill.name || detailSkill.dirName)}` : ''} onClose={() => setDetailSkill(null)} width={900} resizable>
+      <Modal open={detailSkill !== null} title={detailSkill ? `技能详情 · ${detailSkill.name || detailSkill.dirName}` : ''} onClose={() => setDetailSkill(null)} width={900} resizable>
         {detailSkill && (() => {
           const detailInfo = rowInfoByDir.get(detailSkill.dirName)
           const detailCat = detailInfo?.cat ?? 'issue'
@@ -695,16 +696,16 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
                   ? <span className="tag tag-usercmd" title="只能由用户手动触发，模型不会自动调用，也不能分配到领域">用户命令（/命令）</span>
                   : detailDom === null
                     ? <span className="tag tag-plain">全局</span>
-                    : <span className={`tag tag-domain tag-dc${domainColorIndex(detailDom)}`}>{esc(detailDom)}</span>}
-              <span className="detail-summary-stat">{esc(detailSkill.fileCount)} files, {esc(formatBytes(detailSkill.totalBytes))}</span>
+                    : <span className={`tag tag-domain tag-dc${domainColorIndex(detailDom)}`}>{detailDom}</span>}
+              <span className="detail-summary-stat">{detailSkill.fileCount} files, {formatBytes(detailSkill.totalBytes)}</span>
             </div>
-            {detailSkill.issue && <div className="detail-warn">{esc(detailSkill.issue)}</div>}
-            <div className="detail-path"><code>{esc(detailSkill.skillPath || '—')}</code></div>
-            {frontmatterTags(detailSkill).length > 0 && <div className="detail-warn">此技能的 frontmatter 声明了 domain: {esc(frontmatterTags(detailSkill).join(', '))}。即使从映射中移除，服务端仍会按该字段归域；要彻底移回全局，请修改 SKILL.md。</div>}
+            {detailSkill.issue && <div className="detail-warn">{detailSkill.issue}</div>}
+            <div className="detail-path"><code>{detailSkill.skillPath || '—'}</code></div>
+            {frontmatterTags(detailSkill).length > 0 && <div className="detail-warn">此技能的 frontmatter 声明了 domain: {frontmatterTags(detailSkill).join(', ')}。即使从映射中移除，服务端仍会按该字段归域；要彻底移回全局，请修改 SKILL.md。</div>}
             <table className="kv">
               <tbody>
                 {Object.entries(detailSkill.frontmatter).map(([k, v]) => (
-                  <tr key={k}><th>{esc(k)}</th><td>{esc(typeof v === 'object' ? JSON.stringify(v) : String(v))}</td></tr>
+                  <tr key={k}><th>{k}</th><td>{typeof v === 'object' ? JSON.stringify(v) : String(v)}</td></tr>
                 ))}
                 {Object.keys(detailSkill.frontmatter).length === 0 && <tr><td colSpan={2} className="muted">无</td></tr>}
               </tbody>
@@ -722,16 +723,16 @@ function SkilljackConsolePage({ ctx }: SkilljackConsolePageProps): JSX.Element {
                 {detailLoading && <div className="file-empty">读取附件列表…</div>}
                 {!detailLoading && detailFiles.length === 0 && <div className="file-empty">此技能没有附件文件。</div>}
                 {!detailLoading && detailFiles.length > 0 && detailFiles.map((f) => (
-                  <button key={f.path} type="button" className="file-row" onClick={() => openDetailFile(f.path)} title={esc(f.path)}>
-                    <span className="file-name">{f.group ? <span className="file-group">{esc(f.group)}/</span> : ''}{esc(f.name)}</span>
-                    <span className="file-size">{esc(formatBytes(f.size))}</span>
+                  <button key={f.path} type="button" className="file-row" onClick={() => openDetailFile(f.path)} title={f.path}>
+                    <span className="file-name">{f.group ? <span className="file-group">{f.group}/</span> : ''}{f.name}</span>
+                    <span className="file-size">{formatBytes(f.size)}</span>
                   </button>
                 ))}
               </div>
             )}
             <div className="detail-content-pane">
               {detailActivePath === '' ? (
-                <pre className="md">{esc(detailSkill.content || '（不可读）')}</pre>
+                <pre className="md">{detailSkill.content || '（不可读）'}</pre>
               ) : detailLoading ? (
                 <div className="file-empty">读取中…</div>
               ) : (

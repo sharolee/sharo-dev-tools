@@ -4,8 +4,8 @@
 
 ## 1. 项目性质与目标
 - Windows 桌面开发工具箱（Electron）：端口扫描 + Cloudflare 快速通道起步，按注册表扩展更多工具。
-- 技术栈：electron 33 + electron-vite + React 18 + TypeScript + 原生 CSS（token 变量）；electron-builder 打包 Windows exe（nsis + portable）。
-- 运行时约束：仅 Windows 宿主；主进程负责所有系统交互（netstat/tasklist/PowerShell CIM/cloudflared），渲染进程零 Node 原语。
+- 技术栈：electron 45 + electron-vite + React 18 + TypeScript + 原生 CSS（token 变量）；electron-builder 打包 Windows exe（nsis + portable）。
+- 运行时约束：仅 Windows 宿主；主进程负责所有系统交互（netstat/tasklist/PowerShell CIM/cloudflared），渲染进程零 Node 原语，本机 Chromium 沙箱无法初始化，启动参数 `--no-sandbox` 由快捷方式 / `scripts\launch.cmd` 提供，应用内 appendSwitch 仅兜底（preload 只经 contextBridge 桥接 IPC）；不写全局 `ELECTRON_DISABLE_SANDBOX`。
 
 ## 2. 目录结构
 - `src/main/`：主进程（services/ 系统采集与操作，ipc/ 通道注册，menu.ts 原生菜单）。
@@ -30,7 +30,7 @@
 
 ## 6. 设计约定
 - UI 基线：界面风格参照 sharoSessionManager——深色主题，色值/字号/间距只引用 `src/renderer/src/styles/tokens.css` 变量，禁止散落硬编码色值。
-- 布局采用 Windows 应用标准做法：常驻菜单栏 + 左侧工具导航 + 内容区 + 底部状态栏；弹窗带标题栏与右上关闭钮，操作按钮右对齐（主操作右侧）。
+- 布局采用 Windows 应用标准做法：常驻菜单栏承担全部工具导航（无左侧栏）+ 内容区 + 底部状态栏；弹窗带标题栏与右上关闭钮，操作按钮右对齐（主操作右侧）。
 - 交互态（hover/active/disabled）与异常态（扫描失败、进程已退出、cloudflared 未安装）必须覆盖。
 
 ## 7. DDL 与数据变更

@@ -21,6 +21,30 @@
   overflow: hidden;
 }
 
+/* 可缩放对话框：右下角拖拽自定义宽高，内容区撑满剩余高度 */
+.modal.is-resizable {
+  resize: both;
+  min-width: 560px;
+  min-height: 380px;
+}
+.modal.is-resizable .modal-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.modal.is-resizable .detail-content-pane {
+  flex: 1;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+}
+.modal.is-resizable .detail-content-pane .md {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+}
+
 .modal-header {
   display: flex;
   align-items: center;

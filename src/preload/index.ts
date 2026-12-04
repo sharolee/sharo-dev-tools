@@ -32,6 +32,16 @@ const api: DevToolsApi = {
   tunnelStop: (pid) => invoke(IPC_CHANNELS.tunnelStop, pid) as ReturnType<DevToolsApi['tunnelStop']>,
   tunnelStopAll: () => invoke(IPC_CHANNELS.tunnelStopAll) as ReturnType<DevToolsApi['tunnelStopAll']>,
   appInfo: () => invoke(IPC_CHANNELS.appInfo) as ReturnType<DevToolsApi['appInfo']>,
+  skillConsoleState: (payload) =>
+    invoke(IPC_CHANNELS.skillConsoleState, payload) as ReturnType<DevToolsApi['skillConsoleState']>,
+  skillConsoleConfig: (payload) =>
+    invoke(IPC_CHANNELS.skillConsoleConfig, payload) as ReturnType<DevToolsApi['skillConsoleConfig']>,
+  skillConsoleDomains: (payload) =>
+    invoke(IPC_CHANNELS.skillConsoleDomains, payload) as ReturnType<DevToolsApi['skillConsoleDomains']>,
+  skillConsoleFiles: (payload) =>
+    invoke(IPC_CHANNELS.skillConsoleFiles, payload) as ReturnType<DevToolsApi['skillConsoleFiles']>,
+  skillConsoleFile: (payload) =>
+    invoke(IPC_CHANNELS.skillConsoleFile, payload) as ReturnType<DevToolsApi['skillConsoleFile']>,
   onMenuCommand: (listener) => {
     menuListeners.add(listener)
     return () => menuListeners.delete(listener)

@@ -43,13 +43,27 @@ function AboutPage(): React.JSX.Element {
           </li>
           <li>
             <strong>注册工具</strong>
-            <p>在组件模块顶层调用 <code>registerTool(&#123; key, name, icon, description, order, render &#125;)</code>；侧边栏与「工具」菜单会自动出现新条目。</p>
+            <p>在组件模块顶层调用 <code>registerTool(&#123; key, name, icon, description, order, render &#125;)</code>；顶部「工具」菜单会自动出现新条目。</p>
           </li>
           <li>
             <strong>接入注册表</strong>
             <p>在 <code>src/renderer/src/tools/index.ts</code> 增加一行 <code>import '../pages/&lt;工具名&gt;/&lt;组件&gt;'</code> 触发注册。需要系统操作时，先在 <code>src/shared/ipc.ts</code> 定义通道，再接 <code>src/main/ipc/</code> 与 services。</p>
           </li>
         </ol>
+      </section>
+
+      <section className="panel">
+        <h2>已注册工具</h2>
+        <div className="about-grid">
+          <div><span>端口扫描</span><strong>🔍 端口 / HTTP 服务探测、进程详情、安全终止</strong></div>
+          <div><span>Cloudflare 快速通道</span><strong>☁️ cloudflared 隧道创建与停止</strong></div>
+          <div><span>技能控制台</span><strong>🧰 技能库扫描与 domains.json 领域映射维护</strong></div>
+          <div><span>关于 / 扩展指南</span><strong>📖 环境信息与工具扩展三步指南</strong></div>
+        </div>
+        <p className="hint-text">
+          技能控制台的文件系统操作走主进程 <code>src/main/services/skill-console.ts</code>，经 <code>src/shared/ipc.ts</code> 通道与
+          <code>preload/index.ts</code> 类型化 API 访问，渲染进程零 Node 原语。
+        </p>
       </section>
 
       <section className="panel">

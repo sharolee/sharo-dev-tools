@@ -1,12 +1,15 @@
 /**
  * main/index.ts — 主进程入口：可写数据目录探测 + 窗口 + 原生菜单 + IPC 接线。
- * 沿用 ssm 在本机的两条实测经验：
- * 1. Chromium sandbox 在本机无法初始化 → 默认 --no-sandbox（渲染进程仍保持 contextIsolation）；
+ * 本机运行约束：
+ * 1. 本机 Chromium 沙箱在应用创建窗口时无法初始化（electron.exe 静默退出，exit 3）。
+ *    可靠做法是由快捷方式 / scripts\launch.cmd 传 --no-sandbox（每应用参数），下面的
+ *    appendSwitch 仅作兜底。绝不写全局 ELECTRON_DISABLE_SANDBOX：它会被 VS Code 等
+ *    其他 Electron 应用继承并导致闪退，VS Code 优先；
  * 2. userData 可能被安全软件拦截 → 探测真实可写性后回退到 exe 同目录 appdata/。
  */
 
 import { app, BrowserWindow, dialog, shell } from 'electron'
-import { existsSync, mkdirSync, writeFileSync, rmSync } from 'fs'
+import { mkdirSync, writeFileSync, rmSync } from 'fs'
 import { dirname, join } from 'path'
 import { appendLog, initLogger } from './logger'
 import { registerIpcHandlers } from './ipc'
@@ -50,7 +53,7 @@ function createWindow(): void {
     autoHideMenuBar: false,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
-      sandbox: false,
+      // preload 只经 contextBridge 桥接 IPC，不暴露 Node 原语
       contextIsolation: true,
       nodeIntegration: false
     }

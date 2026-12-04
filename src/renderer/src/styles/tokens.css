@@ -46,6 +46,13 @@
   --shadow-panel: 0 1px 3px rgba(0, 0, 0, 0.4);
 
   /* ---- 布局 ---- */
-  --sidebar-width: 220px;
   --statusbar-height: 28px;
+
+  /* ---- 领域标签色板（技能控制台按领域名哈希取色，区分不同领域） ---- */
+  --domain-1: #60a5fa;
+  --domain-2: #f59e0b;
+  --domain-3: #a78bfa;
+  --domain-4: #34d399;
+  --domain-5: #fb923c;
+  --domain-6: #818cf8;
 }

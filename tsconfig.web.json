@@ -1,4 +1,5 @@
 {
+  "$comment": "Tauri 移植（T-04-001）：web 侧 = renderer + shared + lib/api.ts（Tauri invoke 适配器）+ preload 的纯类型声明（index.d.ts 无 electron 依赖，保留 window.api 全局类型）。Electron 的 preload/index.ts 不再参与 web 类型检查。",
   "compilerOptions": {
     "composite": true,
     "target": "ES2022",
@@ -6,20 +7,26 @@
     "moduleResolution": "bundler",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
-    "types": ["node"],
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
+    "esModuleInterop": true,
     "isolatedModules": true,
     "resolveJsonModule": true,
     "useDefineForClassFields": true,
     "baseUrl": ".",
     "paths": {
       "@renderer/*": ["src/renderer/src/*"],
-      "@shared/*": ["src/shared/*"]
+      "@shared/*": ["src/shared/*"],
+      "@api/*": ["src/lib/*"]
     }
   },
-  "include": ["src/renderer/**/*", "src/preload/index.d.ts", "src/shared/**/*"]
+  "include": [
+    "src/renderer/**/*",
+    "src/shared/**/*",
+    "src/lib/**/*",
+    "src/preload/index.d.ts"
+  ]
 }

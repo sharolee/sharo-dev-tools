@@ -1,20 +1,27 @@
 {
   "name": "sharo-dev-tools",
-  "version": "0.1.0",
-  "description": "本机开发工具箱（Electron）：端口扫描、Cloudflare 快速通道，可扩展",
+  "version": "0.2.0",
+  "description": "本机开发工具箱（Tauri v2 + Rust 后端 + React）：端口扫描、Cloudflare 快速通道，可扩展；Electron 存量版在移植期保持可用（dev:electron / build:electron / dist）。",
   "main": "./out/main/index.js",
   "author": "sharoDevTools",
   "private": true,
   "scripts": {
-    "dev": "electron-vite dev",
-    "build": "electron-vite build",
-    "dist": "node -e \"require('fs').rmSync('release',{recursive:true,force:true})\" && npm run build && cross-env ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ TEMP=D:/tmp/sharo-build TMP=D:/tmp/sharo-build TMPDIR=D:/tmp/sharo-build ELECTRON_BUILDER_OFFLINE=true electron-builder --publish never && node scripts/reSign.cjs release",
-    "dist:dir": "npm run build && electron-builder --dir",
+    "dev": "scripts\\dev-wrapper.cmd",
+    "dev:web": "vite",
+    "tauri": "tauri",
+    "bundle": "scripts\\bundle-wrapper.cmd",
+    "build": "vite build",
+    "build:web": "vite build",
+    "dev:electron": "electron-vite dev",
+    "build:electron": "electron-vite build",
+    "dist": "node -e \"require('fs').rmSync('release',{recursive:true,force:true})\" && npm run build:electron && cross-env ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ TEMP=D:/tmp/sharo-build TMP=D:/tmp/sharo-build TMPDIR=D:/tmp/sharo-build ELECTRON_BUILDER_OFFLINE=true electron-builder --publish never && node scripts/reSign.cjs release",
+    "dist:dir": "npm run build:electron && electron-builder --dir",
     "preview": "electron-vite preview",
-    "typecheck": "npm run typecheck:node && npm run typecheck:web",
-    "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
+    "typecheck": "npm run typecheck:web && npm run typecheck:node",
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",
-    "test": "node --experimental-strip-types tests/parse.test.mjs && node --experimental-strip-types tests/skill-console.test.mjs"
+    "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
+    "test": "node --experimental-strip-types tests/parse.test.mjs && node --experimental-strip-types tests/skill-console.test.mjs",
+    "test:rust": "scripts\\test-rust-wrapper.cmd"
   },
   "build": {
     "appId": "com.sharo.dev-tools",
@@ -44,10 +51,12 @@
     }
   },
   "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
     "@types/node": "^22.10.2",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",

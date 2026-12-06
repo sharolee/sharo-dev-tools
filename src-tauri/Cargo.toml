@@ -1,0 +1,27 @@
+[package]
+name = "devtools-tauri"
+version = "0.2.0"
+description = "sharoDevTools —— Tauri v2 桌面壳（T-04-001 移植）"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+encoding_rs = "0.8"
+regex = "1"
+uuid = { version = "1", features = ["v4"] }
+chrono = "0.4"
+url = "2"
+
+[dev-dependencies]
+tempfile = "3"
+
+# 与 SSM 一致：dev profile 只带行号，缩短增量编译时间
+[profile.dev]
+debug = 1

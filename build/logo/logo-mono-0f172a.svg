@@ -1,7 +1,0 @@
-<svg fill="#0f172a" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>sharoDevTools</title>
-  
-  <path d="M128 28 C150 28 168 44 182 68 L226 144 C244 180 238 208 218 218 C204 225 174 228 128 228 C82 228 52 225 38 218 C18 208 12 180 30 144 L74 68 C88 44 106 28 128 28 Z" fill="#0f172a" stroke="#0f172a" stroke-width="16" stroke-linejoin="round"/>
-  <path d="M96 122 L130 152 L96 182" fill="none" stroke="#0f172a" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M142 182 H172" fill="none" stroke="#0f172a" stroke-width="14" stroke-linecap="round"/>
-  <circle cx="168" cy="96" r="12" fill="#0f172a"/>
-</svg>

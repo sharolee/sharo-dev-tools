@@ -62,7 +62,7 @@ function AboutPage(): React.JSX.Element {
         </div>
         <p className="hint-text">
           技能控制台的文件系统操作走 Rust 主进程 <code>src-tauri/src/services/skill_console.rs</code>，经 <code>src/shared/types.ts</code> 契约与
-          <code>src/lib/api.ts</code>（@tauri-apps/api）访问，渲染进程零 Node 原语。Electron 存量版（<code>src/main/</code>）移植期保留，经 dev:electron 使用。
+          <code>src/lib/api.ts</code>（@tauri-apps/api）访问，渲染进程零 Node 原语。
         </p>
       </section>
 

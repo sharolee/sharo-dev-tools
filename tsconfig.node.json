@@ -1,4 +1,5 @@
 {
+  "$comment": "Electron 存量已移除（2026-12-08）：node 侧只剩 vite.config.ts 与 shared 契约的类型检查。",
   "compilerOptions": {
     "composite": true,
     "target": "ES2022",
@@ -13,10 +14,11 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "resolveJsonModule": true,
+    "noEmit": true,
     "baseUrl": ".",
     "paths": {
       "@shared/*": ["src/shared/*"]
     }
   },
-  "include": ["electron.vite.config.ts", "src/main/**/*", "src/preload/**/*", "src/shared/**/*"]
+  "include": ["vite.config.ts", "src/shared/**/*"]
 }

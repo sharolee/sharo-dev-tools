@@ -1,15 +1,22 @@
+# --- 构建产物 ---
 node_modules/
 out/
-release/
-dist/
+
+# --- 日志（根目录与任意层级；历史日志归档在 tmp/build-logs-legacy/）---
 *.log
-.DS_Store
-.appdata/
+
+# --- 本机缓存 ---
 .npm-cache/
-.electron-cache/
-.electron-builder-cache/
-.tmp-nsis/
-.tmp-ud/
-.tmp-ud2/
+
+# --- 临时区（唯一临时区 tmp/：构建日志、cargo 缓存、临时脚本/实验产物）---
+tmp/
+.appdata/
 .serena/
 .t3/
+
+# --- Rust ---
+src-tauri/target
+src-tauri/gen/schemas
+
+# --- 其他 ---
+.DS_Store

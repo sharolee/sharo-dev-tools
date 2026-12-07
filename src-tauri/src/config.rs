@@ -1,5 +1,10 @@
 //! config.rs — 运行期路径与常量（对标 config.ts）。
-//! 所有状态落 dataDir/devtools/，不出现在源码树（AGENTS.md 第 2 节）。
+//! 所有状态落数据目录（~/.sharo-dev-tools），不出现在源码树（AGENTS.md 第 2 节）。
+//!
+//! 布局口径（SSM 同构）：数据根 = 数据目录本身，tunnels.json / launchers.json /
+//! launcher_logs/ / tunnels/ / skilljack-console/ 直接位于根下，不再叠 devtools/ 子层
+//! （devtools/ 双层嵌套是移植期 main.rs 与 config.rs 各 join 一次造成的隐性偏差，
+//! 2026-12-08 随 home dot 目录化一并修正）。
 
 use std::path::{Path, PathBuf};
 
@@ -14,9 +19,9 @@ pub const CMD_TIMEOUT_MS: u64 = 30_000;
 /// 创建隧道后等待公网 URL 出现的时间（毫秒）
 pub const TUNNEL_URL_WAIT_MS: u64 = 25_000;
 
-/// data_dir() 下 devtools/ 运行期根目录（Electron 版 userData/devtools 同位延续）
+/// 运行期根目录 = 数据目录本身（历史函数名保留，避免散改调用点）。
 pub fn devtools_dir(data_dir: &Path) -> PathBuf {
-    data_dir.join("devtools")
+    data_dir.to_path_buf()
 }
 
 pub fn tunnel_log_dir(data_dir: &Path) -> PathBuf {

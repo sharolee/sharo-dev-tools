@@ -15,7 +15,7 @@
 - `src/renderer/src/`：UI（styles/ token、components/ 通用组件、pages/ 工具页、lib/tools.ts 工具注册表）。
 - `scripts/`：dev / bundle / portable / test:rust 包装脚本（**必须 CRLF + ASCII 注释**：cmd.exe 按 ANSI codepage 解析，LF 或 UTF-8 中文注释会碎裂 rem 行；TMP/TEMP 内联重定向到 tmp/cargo 防 MSVC 临时文件被杀软拦）。
 - `tools/`：release-portable.ps1（便携 zip 打包，签名校验强制）、portable/README-portable.md。
-- 运行期状态（tunnels.json / launchers.json / 日志）全部落数据目录 `%APPDATA%/sharo-dev-tools/devtools/`，不入仓库；临时产物只进 `tmp/`（构建日志 tmp/build-logs、历史归档 tmp/build-logs-legacy、cargo 缓存 tmp/cargo）。
+- 运行期状态（tunnels.json / launchers.json / 日志）全部落数据目录 `~/.sharo-dev-tools/`（home 自有目录，SSM 同构；首启自动从旧位置复制不覆盖），不入仓库；临时产物只进 `tmp/`（构建日志 tmp/build-logs、历史归档 tmp/build-logs-legacy、cargo 缓存 tmp/cargo）。
 
 ## 3. 代码规范
 - 分层与依赖方向：renderer → src/lib/api.ts(@tauri-apps/api) → commands.rs → services → 系统；shared 可被任意端引用，反向禁止。

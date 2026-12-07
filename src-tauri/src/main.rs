@@ -43,17 +43,27 @@ fn main() {
         return;
     }
 
-    // 数据目录固化：候选链见 data_dir.rs（覆写 flag → Electron 版 userData → Tauri userData → exe 同目录 appdata/）
+    // 数据目录固化（SSM 口径）：~/.sharo-dev-tools 为主，候选链见 data_dir.rs；
+    // 首启从旧位置（Electron 版 %APPDATA%/sharo-dev-tools/devtools 等）复制不覆盖。
     let override_dir = data_dir::parse_data_dir_override(std::env::args());
     let candidates = data_dir::candidate_dirs(override_dir);
     let resolved = data_dir::resolve_data_dir(&candidates);
+    let legacy = data_dir::legacy_data_dirs();
+    let copied = data_dir::migrate_legacy_data(&resolved, &legacy);
 
-    let data_dir = resolved.join("devtools");
+    let data_dir = resolved.clone();
     if let Err(error) = std::fs::create_dir_all(&data_dir) {
         eprintln!("[devtools] create data dir failed: {error}");
     }
     log::init_logger(&data_dir);
-    log::append_log("info", &format!("app ready, dataDir={}", data_dir.display()));
+    log::append_log(
+        "info",
+        &format!(
+            "app ready, dataDir={} migratedFromLegacy={copied} legacyCandidates={}?",
+            data_dir.display(),
+            legacy.len()
+        ),
+    );
 
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())

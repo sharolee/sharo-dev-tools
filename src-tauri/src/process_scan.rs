@@ -137,13 +137,6 @@ pub fn scan_listeners() -> Result<Vec<Listener>, String> {
         ));
     }
 
-    eprintln!(
-        "[scan-debug] tasklist code={} len={} rows={} tail={:?}",
-        tasklist.code,
-        tasklist.out.len(),
-        tasklist.out.lines().count(),
-        tasklist.out.chars().rev().take(80).collect::<Vec<_>>().into_iter().rev().collect::<String>()
-    );
     let name_table = if tasklist.code == 0 {
         parse_tasklist_csv(&tasklist.out)
     } else {

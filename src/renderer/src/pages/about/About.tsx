@@ -47,7 +47,7 @@ function AboutPage(): React.JSX.Element {
           </li>
           <li>
             <strong>接入注册表</strong>
-            <p>在 <code>src/renderer/src/tools/index.ts</code> 增加一行 <code>import '../pages/&lt;工具名&gt;/&lt;组件&gt;'</code> 触发注册。需要系统操作时，先在 <code>src/shared/ipc.ts</code> 定义通道，再接 <code>src/main/ipc/</code> 与 services。</p>
+            <p>在 <code>src/renderer/src/tools/index.ts</code> 增加一行 <code>import '../pages/&lt;工具名&gt;/&lt;组件&gt;'</code> 触发注册。需要系统操作时，先在 <code>src/shared/types.ts</code> 补契约并同步 <code>src-tauri/src/shared.rs</code> 镜像，再在 <code>src-tauri/src/commands.rs</code> 写命令（注册进 <code>src-tauri/src/main.rs</code> 的 generate_handler）并在 <code>src/lib/api.ts</code> 封装。</p>
           </li>
         </ol>
       </section>
@@ -61,8 +61,8 @@ function AboutPage(): React.JSX.Element {
           <div><span>关于 / 扩展指南</span><strong>📖 环境信息与工具扩展三步指南</strong></div>
         </div>
         <p className="hint-text">
-          技能控制台的文件系统操作走主进程 <code>src/main/services/skill-console.ts</code>，经 <code>src/shared/ipc.ts</code> 通道与
-          <code>preload/index.ts</code> 类型化 API 访问，渲染进程零 Node 原语。
+          技能控制台的文件系统操作走 Rust 主进程 <code>src-tauri/src/services/skill_console.rs</code>，经 <code>src/shared/types.ts</code> 契约与
+          <code>src/lib/api.ts</code>（@tauri-apps/api）访问，渲染进程零 Node 原语。Electron 存量版（<code>src/main/</code>）移植期保留，经 dev:electron 使用。
         </p>
       </section>
 

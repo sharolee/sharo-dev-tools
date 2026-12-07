@@ -1,6 +1,11 @@
 @echo off
-rem T-04-001 Tauri 移植：打包脚本包装。
-rem 用途：`npm run bundle` 等价于 `tauri build`（beforeBuildCommand 先跑 vite 构建，
-rem   再编译 release 版 Rust 壳并产出 NSIS 安装包到 src-tauri/target/release/bundle/nsis/）。
-rem 产物：src-tauri/target/release/bundle/nsis/sharoDevTools_<version>_x64-setup.exe
+rem T-04-001 Tauri port: npm run bundle = tauri build.
+rem beforeBuildCommand runs the vite build, then compiles the release Rust shell
+rem and produces the NSIS installer at:
+rem src-tauri/target/release/bundle/nsis/sharoDevTools_<version>_x64-setup.exe
+rem Note: Tauri bundle targets support only nsis/msi (no Electron portable target).
+set "TMP=%~dp0..\tmp\cargo"
+set "TEMP=%TMP%"
+if not exist "%TMP%" mkdir "%TMP%"
+cd /d "%~dp0.."
 call npx tauri build %*

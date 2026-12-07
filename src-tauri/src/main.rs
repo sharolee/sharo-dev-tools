@@ -85,8 +85,19 @@ fn main() {
             commands::skill_console_file,
         ])
         .setup(|app| {
-            let menu = commands::build_menu(app)?;
-            app.set_menu(menu)?;
+            let menu = match commands::build_menu(app) {
+                Ok(menu) => menu,
+                Err(error) => {
+                    log::append_log("error", &format!("build_menu failed: {error}"));
+                    return Err(Box::new(error));
+                }
+            };
+            log::append_log("info", "menu built");
+            if let Err(error) = app.set_menu(menu) {
+                log::append_log("error", &format!("set_menu failed: {error}"));
+                return Err(Box::new(error));
+            }
+            log::append_log("info", "menu set");
             app.on_menu_event(|app, event| commands::handle_menu_event(app, &event));
             let data_dir = app.state::<AppState>().data_dir.clone();
             log::append_log("info", &format!("data root: {}", data_dir.display()));

@@ -14,7 +14,7 @@
 ## 数据目录
 
 运行期状态（tunnels.json / launchers.json / 日志）默认固化在
-`~\.sharo-dev-tools\`（SSM 同构的 home 自有目录，升级/换目录不丢数据；首启自动从旧位置 %APPDATA%\sharo-dev-tools\devtools 复制历史状态，不覆盖新数据）；
+`~\.config\sharo-dev-tools\`（SSM 同构的 `~\.config\<name>` 目录，升级/换目录不丢数据；首启自动从旧位置 %APPDATA%\sharo-dev-tools\devtools 复制历史状态，不覆盖新数据）；
 WebView2 数据目录固化在 exe 同目录 `app-data\`（删除该目录即可重置 WebView 状态）。
 可用启动参数显式指定数据目录：
 

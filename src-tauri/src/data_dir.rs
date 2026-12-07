@@ -1,9 +1,9 @@
-//! data_dir.rs — 运行期数据目录解析（SSM 口径：home 下自有 dot 目录 + 首启迁移）。
+//! data_dir.rs — 运行期数据目录解析（SSM 口径：`~/.config/<name>` + 首启迁移）。
 //!
 //! 铁律：
-//! 1. 数据目录固化为 `~/.sharo-dev-tools`（dev/安装/便携同位，升级换目录不丢数据），
-//!    与 SSM 的 `~/.ssmanager` 同构；不再使用 %APPDATA%（Windows 便携/受信约束下写
-//!    Roaming 不可靠，且 SSM 已验证 home dot 目录在本机安全软件下无拦截）。
+//! 1. 数据目录固化为 `~/.config/sharo-dev-tools`（对齐本机 magpie / alma / SSM 的
+//!    `~/.config/<name>` 惯例；`.config` 不在安全软件拦截名单，dev/安装/便携同位，
+//!    升级换目录不丢数据）；不再使用 %APPDATA%（受信约束下写 Roaming 不可靠）。
 //! 2. 探测可写前必须先创建目录——「先建再探」（Electron 版踩坑延续）。
 //! 3. 首启迁移从旧位置复制（不移动、不覆盖）：旧 Electron 版状态在
 //!    %APPDATA%/sharo-dev-tools/devtools，逐条复制目标缺失的文件/目录。
@@ -13,8 +13,11 @@ use std::path::{Path, PathBuf};
 /// 显式指定数据目录的启动参数（E2E 隔离与用户自定义用；对标 SSM 的 --ssm-data-dir=）
 pub const DATA_DIR_FLAG: &str = "--devtools-data-dir=";
 
-/// home 下自有数据目录名（对标 SSM 的 .ssmanager）
-pub const DEFAULT_DATA_DIR_NAME: &str = ".sharo-dev-tools";
+/// `.config` 根目录名（对齐 magpie / alma / SSM 惯例）。
+pub const CONFIG_DIR_NAME: &str = ".config";
+
+/// `.config` 下自有数据目录名。
+pub const DEFAULT_DATA_DIR_NAME: &str = "sharo-dev-tools";
 
 /// 旧 Electron 版的 Roaming 目录名（状态在 <dir>/devtools 下）
 const LEGACY_ELECTRON_DIR: &str = "sharo-dev-tools";
@@ -25,7 +28,7 @@ const LEGACY_TAURI_DIR: &str = "com.sharo.dev-tools";
 pub fn default_data_dir() -> Option<PathBuf> {
     std::env::var_os("USERPROFILE")
         .filter(|home| !home.is_empty())
-        .map(|home| PathBuf::from(home).join(DEFAULT_DATA_DIR_NAME))
+        .map(|home| PathBuf::from(home).join(CONFIG_DIR_NAME).join(DEFAULT_DATA_DIR_NAME))
 }
 
 /// 从 argv 取 `--devtools-data-dir=<path>`；多个取最后一个，空值视为未指定。
@@ -62,7 +65,7 @@ fn probe_writable(dir: &Path) -> bool {
     }
 }
 
-/// 候选链：显式指定 → ~/.sharo-dev-tools → exe 同目录 appdata（便携形态兜底）。
+/// 候选链：显式指定 → ~/.config/sharo-dev-tools → exe 同目录 appdata（便携形态兜底）。
 pub fn candidate_dirs(override_dir: Option<PathBuf>) -> Vec<PathBuf> {
     let mut candidates: Vec<PathBuf> = Vec::new();
     if let Some(dir) = override_dir {
@@ -79,9 +82,13 @@ pub fn candidate_dirs(override_dir: Option<PathBuf>) -> Vec<PathBuf> {
     candidates
 }
 
-/// 旧数据位置（状态根目录，即 Electron 版 userData/devtools / Tauri 初版同构）。
+/// 旧数据位置（状态根目录）：短期误用的 ~\.sharo-dev-tools、Electron/Tauri 初版
+/// 的 Roaming <dir>/devtools、便携形态的 exe/appdata/devtools。
 pub fn legacy_data_dirs() -> Vec<PathBuf> {
     let mut dirs: Vec<PathBuf> = Vec::new();
+    if let Some(home) = std::env::var_os("USERPROFILE").filter(|v| !v.is_empty()) {
+        dirs.push(PathBuf::from(home).join(".sharo-dev-tools"));
+    }
     if let Some(appdata) = std::env::var_os("APPDATA").filter(|v| !v.is_empty()) {
         let base = PathBuf::from(appdata);
         dirs.push(base.join(LEGACY_ELECTRON_DIR).join("devtools"));
@@ -222,12 +229,12 @@ mod tests {
     }
 
     #[test]
-    fn candidate_chain_prefers_home_dot_dir() {
-        // 无 override 时首位候选即 home dot 目录
+    fn candidate_chain_prefers_config_dir() {
+        // 无 override 时首位候选即 ~/.config/<name>
         let dirs = candidate_dirs(None);
         assert!(dirs.len() >= 2);
         assert_eq!(dirs[0], default_data_dir().unwrap());
-        // 有 override 时其为首位，home 退居次位
+        // 有 override 时其为首位，.config 退居次位
         let ov = candidate_dirs(Some(PathBuf::from("D:/explicit")));
         assert_eq!(ov[0], PathBuf::from("D:/explicit"));
         assert_eq!(ov[1], default_data_dir().unwrap());

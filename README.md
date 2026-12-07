@@ -43,7 +43,7 @@ npm run test:rust  # Rust 单测（parse/领域映射/data_dir，cargo test）
   （未签名主 exe 会被拒绝出包；`portable-wrapper.cmd` 自动复签并 verify /pa）
 
 > 打包目标说明：Tauri bundler 原生目标为 nsis/msi；便携 zip 由 `tools/release-portable.ps1` 自行打包（带 README-portable.md）。
-> 数据目录：运行期状态落 `~/.sharo-dev-tools/`（SSM 同构的 home 自有目录；首启自动从旧位置 %APPDATA%/sharo-dev-tools/devtools 复制历史状态，不覆盖新数据）；WebView 数据目录经 `appDirectoriesOverride: ./app-data` 固化到 exe 同目录（规避本机安全软件对未签名 exe 子树写 %LOCALAPPDATA% 的拦截）。
+> 数据目录：运行期状态落 `~/.config/sharo-dev-tools/`（SSM 同构的 `~/.config/<name>` 惯例；首启自动从旧位置 %APPDATA%/sharo-dev-tools/devtools 复制历史状态，不覆盖新数据）；WebView 数据目录经 `appDirectoriesOverride: ./app-data` 固化到 exe 同目录（规避本机安全软件对未签名 exe 子树写 %LOCALAPPDATA% 的拦截）。
 > 无头自检（不依赖 GUI）：`src-tauri\target\release\sharoDevTools.exe --devtools-scan-once` 执行一次端口扫描并打印 JSON 后退出。
 
 ## Windows 标准界面约定
@@ -92,4 +92,4 @@ tests → 已移除    Electron 时代 TS 单测随存量移除；同等口径�
 
 ## 回滚
 
-`git revert` 对应提交；运行期状态（tunnels.json / launchers.json / 日志）位于 `~/.sharo-dev-tools/`，整目录删除即可重置；便携版 WebView 状态在 exe 同目录 `app-data/`，同删。
+`git revert` 对应提交；运行期状态（tunnels.json / launchers.json / 日志）位于 `~/.config/sharo-dev-tools/`，整目录删除即可重置；便携版 WebView 状态在 exe 同目录 `app-data/`，同删。
